@@ -22,7 +22,7 @@ LeapETF 是一个运行在 Sepolia 测试网的 DeFi ETF 平台：
 
 ## 二、快速启动
 
-### 1. 在线体验
+### 1. 在线体验（最快）
 
 直接打开 **https://kaelo.fun/leapetf/**，用 MetaMask 连接钱包并切换到 **Sepolia** 即可，无需任何安装。
 
@@ -34,8 +34,6 @@ npm install
 npm run dev
 # 打开 http://localhost:5173
 ```
-
-> 依赖：Node.js 18+（推荐 20+）。前端使用公共 RPC `https://ethereum-sepolia-rpc.publicnode.com` 读取链上数据，交易通过你在浏览器里连接的钱包签名。
 
 ### 3. 本地构建合约 / 跑测试
 
@@ -60,7 +58,7 @@ forge script script/DeployETFMining.s.sol   --rpc-url $SEPOLIA_RPC_URL --broadca
 forge script script/DeployTokenFaucet.s.sol --rpc-url $SEPOLIA_RPC_URL --broadcast --slow --start-fresh
 ```
 
-
+> ⚠️ 本项目部署者 EOA 带 EIP-7702 委托代码，客户端每次只接受 1 笔进行中交易 —— 多条交易的脚本务必加 `--slow`。
 
 ### 5. 部署前端到服务器（可选）
 
@@ -72,11 +70,9 @@ scp -r .\dist\* dzge:/www/wwwroot/kaelo/leapetf/
 ssh dzge "chown -R www:www /www/wwwroot/kaelo/leapetf && chmod -R 755 /www/wwwroot/kaelo/leapetf"
 ```
 
-（nginx vhost 已预留 `/leapetf/` 的 location，见 `/www/server/panel/vhost/nginx/kaelo.conf`；改配置后用 `nginx -t && nginx -s reload`。）
-
 ---
 
-## 三、如何体验
+## 三、怎么体验（5 分钟上手）
 
 1. **打开** https://kaelo.fun/leapetf/ ，点击右上角「连接钱包」，在 MetaMask 里切到 **Sepolia**（页面提供"一键切换"）。
 2. **领测试币**：进入 **Faucet** 页，点「一键领取」拿到 LBTC / LETH / LINK / USDC（每个币种 2 小时冷却一次）。
@@ -95,7 +91,7 @@ ssh dzge "chown -R www:www /www/wwwroot/kaelo/leapetf && chmod -R 755 /www/wwwro
 leapETF/
 ├── src/                      # Solidity 合约
 │   ├── ETFTrading.sol        # ETF 主合约（申购/赎回/费率）
-│   ├── ETFQuoter.sol         # 报价器（Uniswap V3 Quoter）
+│   ├── ETFQuoter.sol         # 报价器（对接 Uniswap V3 Quoter）
 │   ├── ETFMining.sol         # 质押挖矿（LETF → LRWD）
 │   ├── TokenFaucet.sol       # 测试代币水龙头
 │   ├── mock/MockToken.sol    # 可铸造 Mock ERC20
@@ -115,26 +111,26 @@ leapETF/
 
 ## 五、Sepolia 已部署合约
 
-| 合约                       | 地址                                         |
-| -------------------------- | -------------------------------------------- |
+| 合约 | 地址 |
+|---|---|
 | LBTC (MockToken, 8 位精度) | `0x68c05d239c0626A073eA9d6c5E6339c221f1f13E` |
-| LETH (MockToken, 18 位)    | `0xBa11006F3A725d4e3a59cdAcbB62966d92100723` |
-| LINK (MockToken, 18 位)    | `0x37c8B412a7c69AB192F8da2938741D0B37B26b88` |
-| USDC (MockToken, 6 位)     | `0x776E300c1f099e02E79ef9A08f46d82b136A9d87` |
-| ETFQuoter                  | `0x5d1AE70C8898C767C621eB53AbB79318C139e938` |
-| ETFTrading (LETF)          | `0xeBeB4704Af0F5513E25167fe728b7a2E6c0b912C` |
-| ETFMining                  | `0x23a8BaaB2993A4F742eB62BC7DFeC5E3BEf371D6` |
-| LRWD（挖矿奖励）           | `0xF8Ae7b483A6535D4cA3b1dECAf96F6912689Fb94` |
-| TokenFaucet                | `0xEb5AE2C66F2002D34a2D3076846bd0890200FA48` |
+| LETH (MockToken, 18 位) | `0xBa11006F3A725d4e3a59cdAcbB62966d92100723` |
+| LINK (MockToken, 18 位) | `0x37c8B412a7c69AB192F8da2938741D0B37B26b88` |
+| USDC (MockToken, 6 位) | `0x776E300c1f099e02E79ef9A08f46d82b136A9d87` |
+| ETFQuoter | `0x5d1AE70C8898C767C621eB53AbB79318C139e938` |
+| ETFTrading (LETF) | `0xeBeB4704Af0F5513E25167fe728b7a2E6c0b912C` |
+| ETFMining | `0x23a8BaaB2993A4F742eB62BC7DFeC5E3BEf371D6` |
+| LRWD（挖矿奖励） | `0xF8Ae7b483A6535D4cA3b1dECAf96F6912689Fb94` |
+| TokenFaucet | `0xEb5AE2C66F2002D34a2D3076846bd0890200FA48` |
 
-
+完整部署信息（含每笔交易哈希、构造参数、验证状态）见 **`deployment-sepolia.json`**。
 
 ## 六、技术栈
 
-| 层   | 技术                                                                                        |
-| ---- | ------------------------------------------------------------------------------------------- |
-| 合约 | Solidity 0.8.36、Foundry、OpenZeppelin Contracts 5.7、Uniswap V3（Quoter / SwapRouter02）   |
-| 前端 | Vite 6、React 19、TypeScript、viem 2、Tailwind CSS 4                                        |
+| 层 | 技术 |
+|---|---|
+| 合约 | Solidity 0.8.36、Foundry、OpenZeppelin Contracts 5.7、Uniswap V3（Quoter / SwapRouter02） |
+| 前端 | Vite 6、React 19、TypeScript、viem 2、Tailwind CSS 4 |
 | 部署 | Foundry Script、Etherscan / Sourcify 源码验证、nginx 静态托管（https://kaelo.fun/leapetf/） |
 
 ## 七、关键机制说明
