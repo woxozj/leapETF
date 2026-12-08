@@ -1,0 +1,29 @@
+# ---- 敏感文件 / 本地配置（禁止上传）----
+.env
+.env.*
+!.env.example
+deployment-sepolia.json
+
+# ---- Foundry 配置（按项目要求不发布）----
+foundry.toml
+foundry.lock
+
+# ---- 构建产物 ----
+out/
+cache/
+broadcast/
+
+# ---- Node ----
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# ---- 操作系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---- 内嵌的原始仓库克隆（请直接 clone 其官方仓库）----
+LeapETF/
